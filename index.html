@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NexaBrief - Smart Research Assistant</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* ... (Keep all your CSS styles here exactly as in your original code) ... */
+    /* For brevity, omitted here, but copy all styles from your original <style> block */
+  </style>
+</head>
+<body>
+  <header class="header">
+    <nav class="nav">
+      <div class="logo">
+        <span class="logo-icon">📚</span>
+        <span>NexaBrief</span>
+      </div>
+      <div class="nav-links">
+        <a href="#">Features</a>
+        <a href="#">Pricing</a>
+        <a href="#">About</a>
+        <a href="#">Login</a>
+      </div>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h1>Smart Research Assistant</h1>
+      <p>
+        Get evidence-based answers and comprehensive reports from your uploaded
+        files and the latest online sources
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">
+        <!-- SVG icon omitted for brevity -->
+        Research Question
+      </h2>
+      <textarea
+        id="researchQuestion"
+        placeholder="Enter your research question here..."
+      ></textarea>
+
+      <div class="input-group">
+        <select id="researchDepth">
+          <option value="basic">Basic Overview</option>
+          <option value="standard" selected>Standard Research</option>
+          <option value="comprehensive">Comprehensive Analysis</option>
+        </select>
+        <select id="reportLength">
+          <option value="brief">Brief Summary</option>
+          <option value="standard" selected>Standard Report</option>
+          <option value="detailed">Detailed Analysis</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">
+        <!-- SVG icon omitted for brevity -->
+        Upload Sources
+      </h2>
+
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-icon">
+          <!-- SVG icon omitted for brevity -->
+        </div>
+        <p>Drag & drop files here or click to browse</p>
+        <p style="color: var(--muted); font-size: 0.9rem;">
+          Supported formats: PDF, DOCX, TXT (Max 10MB each)
+        </p>
+        <input type="file" id="fileInput" style="display: none" multiple />
+      </div>
+
+      <div class="file-list" id="fileList"></div>
+
+      <div class="research-options">
+        <div class="option-item">
+          <input type="checkbox" id="includeWeb" checked />
+          <label for="includeWeb">Include web research</label>
+        </div>
+        <div class="option-item">
+          <input type="checkbox" id="includeAcademic" checked />
+          <label for="includeAcademic">Include academic sources</label>
+        </div>
+        <div class="option-item">
+          <input type="checkbox" id="includeNews" checked />
+          <label for="includeNews">Include recent news</label>
+        </div>
+      </div>
+
+      <button class="btn" id="startResearch">
+        Start Research
+        <!-- SVG icon omitted for brevity -->
+      </button>
+    </div>
+
+    <div class="loader" id="loader" style="display: none">
+      <div class="loader-spinner"></div>
+    </div>
+
+    <div class="card report-container" id="reportContainer" style="display: none">
+      <div class="report-header">
+        <h2 class="card-title">Research Report</h2>
+        <div class="report-actions">
+          <button class="btn btn-secondary" id="downloadPdfBtn">
+            <!-- SVG icon omitted for brevity -->
+            Download PDF
+          </button>
+          <button class="btn" id="copyClipboardBtn">
+            <!-- SVG icon omitted for brevity -->
+            Copy to Clipboard
+          </button>
+        </div>
+      </div>
+
+      <div class="report-content" id="reportContent"></div>
+
+      <div class="stats">
+        <div class="stat-card">
+          <div class="stat-value" id="sourcesAnalyzed">0</div>
+          <div class="stat-label">Sources Analyzed</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="confidenceScore">0%</div>
+          <div class="stat-label">Confidence Score</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="citationsIncluded">0</div>
+          <div class="stat-label">Citations Included</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value" id="timeSaved">0 min</div>
+          <div class="stat-label">Time Saved</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-content">
+      <div class="footer-logo">NexaBrief</div>
+      <div class="footer-links">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Contact Us</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const uploadArea = document.getElementById("uploadArea");
+      const fileInput = document.getElementById("fileInput");
+      const fileList = document.getElementById("fileList");
+      const startResearch = document.getElementById("startResearch");
+      const loader = document.getElementById("loader");
+      const reportContainer = document.getElementById("reportContainer");
+      const reportContent = document.getElementById("reportContent");
+
+      const sourcesAnalyzed = document.getElementById("sourcesAnalyzed");
+      const confidenceScore = document.getElementById("confidenceScore");
+      const citationsIncluded = document.getElementById("citationsIncluded");
+      const timeSaved = document.getElementById("timeSaved");
+
+      const downloadPdfBtn = document.getElementById("downloadPdfBtn");
+      const copyClipboardBtn = document.getElementById("copyClipboardBtn");
+
+      let uploadedFiles = [];
+
+      // Handle file uploads
+      uploadArea.addEventListener("click", () => {
+        fileInput.click();
+      });
+
+      uploadArea.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = "var(--primary)";
+        uploadArea.style.backgroundColor = "rgba(37, 99, 235, 0.05)";
+      });
+
+      uploadArea.addEventListener("dragleave", () => {
+        uploadArea.style.borderColor = "var(--border)";
+        uploadArea.style.backgroundColor = "transparent";
+      });
+
+      uploadArea.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadArea.style.borderColor = "var(--border)";
+        uploadArea.style.backgroundColor = "transparent";
+
+        if (e.dataTransfer.files.length > 0) {
+          handleFiles(e.dataTransfer.files);
+        }
+      });
+
+      fileInput.addEventListener("change", () => {
+        if (fileInput.files.length > 0) {
+          handleFiles(fileInput.files);
+        }
+      });
+
+      function handleFiles(files) {
+        for (let i = 0; i < files.length; i++) {
+          const file = files[i];
+          if (file.size > 10 * 1024 * 1024) {
+            alert("File size must be less than 10MB");
+            continue;
+          }
+
+          uploadedFiles.push(file);
+
+          const fileItem = document.createElement("div");
+          fileItem.className = "file-item";
+
+          const fileName = document.createElement("div");
+          fileName.className = "file-name";
+
+          fileName.innerHTML = `
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                            <polyline points="13 2 13 9 20 9"></polyline>
+                        </svg>
+                        ${file.name}
+                    `;
+
+          const removeBtn = document.createElement("button");
+          removeBtn.className = "remove-btn";
+          removeBtn.innerHTML = "&times;";
+          removeBtn.addEventListener("click", () => {
+            const index = uploadedFiles.indexOf(file);
+            if (index > -1) {
+              uploadedFiles.splice(index, 1);
+            }
+            fileItem.remove();
+          });
+
+          fileItem.appendChild(fileName);
+          fileItem.appendChild(removeBtn);
+          fileList.appendChild(fileItem);
+        }
+      }
+
+      // Start research process
+      startResearch.addEventListener("click", async () => {
+        const question = document
+          .getElementById("researchQuestion")
+          .value.trim();
+        if (!question) {
+          alert("Please enter a research question");
+          return;
+        }
+
+        loader.style.display = "flex";
+        reportContainer.style.display = "none";
+
+        // Prepare form data to send to backend
+        const formData = new FormData();
+        formData.append("question", question);
+        formData.append(
+          "researchDepth",
+          document.getElementById("researchDepth").value
+        );
+        formData.append(
+          "reportLength",
+          document.getElementById("reportLength").value
+        );
+        formData.append(
+          "includeWeb",
+          document.getElementById("includeWeb").checked
+        );
+        formData.append(
+          "includeAcademic",
+          document.getElementById("includeAcademic").checked
+        );
+        formData.append(
+          "includeNews",
+          document.getElementById("includeNews").checked
+        );
+
+        // Append files
+        uploadedFiles.forEach((file) => {
+          formData.append("files", file);
+        });
+
+        try {
+          const response = await fetch("/api/research", {
+            method: "POST",
+            body: formData,
+          });
+
+          if (!response.ok) {
+            throw new Error("Failed to generate report");
+          }
+
+          const data = await response.json();
+
+          loader.style.display = "none";
+          reportContainer.style.display = "block";
+
+          // Set report content and stats
+          reportContent.innerHTML = data.reportHtml;
+          sourcesAnalyzed.textContent = data.stats.sourcesAnalyzed;
+          confidenceScore.textContent = data.stats.confidenceScore + "%";
+          citationsIncluded.textContent = data.stats.citationsIncluded;
+          timeSaved.textContent = data.stats.timeSaved + " min";
+        } catch (error) {
+          loader.style.display = "none";
+          alert(error.message);
+        }
+      });
+
+      // Copy to clipboard
+      copyClipboardBtn.addEventListener("click", () => {
+        const text = reportContent.innerText;
+        navigator.clipboard.writeText(text).then(() => {
+          alert("Report copied to clipboard!");
+        });
+      });
+
+      // Download PDF (simple implementation using jsPDF)
+      downloadPdfBtn.addEventListener("click", () => {
+        import("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js")
+          .then(({ jsPDF }) => {
+            const doc = new jsPDF.jsPDF();
+            const text = reportContent.innerText;
+            const splitText = doc.splitTextToSize(text, 180);
+            doc.text(splitText, 10, 10);
+            doc.save("research_report.pdf");
+          })
+          .catch(() => {
+            alert("Failed to load PDF library");
+          });
+      });
+    });
+  </script>
+</body>
+</html>

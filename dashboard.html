@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Research Assistant – Dashboard</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 220px;
+      height: 100%;
+      background: linear-gradient(to bottom, #36d1dc, #5b86e5);
+      color: #fff;
+      padding: 30px 20px;
+      box-shadow: 2px 0 10px rgba(0,0,0,0.2);
+    }
+
+    .sidebar h2 {
+      font-size: 22px;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+    }
+
+    .sidebar li {
+      margin: 15px 0;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 8px;
+      transition: all 0.3s;
+    }
+
+    .sidebar li:hover {
+      background: rgba(255,255,255,0.2);
+      transform: translateX(5px);
+    }
+
+    /* Logout button */
+    .logout-btn {
+      margin-top: 40px;
+      padding: 10px;
+      text-align: center;
+      background: #ff4b5c;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      transition: background 0.3s;
+    }
+
+    .logout-btn:hover {
+      background: #ff2e44;
+    }
+
+    /* Main content */
+    .main {
+      margin-left: 240px;
+      padding: 40px;
+    }
+
+    .main h1 {
+      font-size: 28px;
+      margin-bottom: 20px;
+      background: linear-gradient(to right, #0072ff, #36d1dc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Dashboard cards */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.25);
+      backdrop-filter: blur(12px);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+    }
+
+    .card h3 {
+      margin: 0 0 10px;
+    }
+
+    .card p {
+      font-size: 14px;
+      color: #333;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      width: 100px;
+      height: 100px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 50%;
+      top: -30px;
+      right: -30px;
+      animation: rotate 8s linear infinite;
+    }
+
+    @keyframes rotate {
+      0% { transform: rotate(0deg);}
+      100% { transform: rotate(360deg);}
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>Smart Research Assistant</h2>
+    <ul>
+      <li onclick="openTool('AI Writer')">AI Writer</li>
+      <li onclick="openTool('Literature Review')">Literature Review</li>
+      <li onclick="openTool('Citation Mapper')">Citation Mapper</li>
+      <li onclick="openTool('Custom Tools')">Custom Tools</li>
+      <li onclick="openTool('Upload PDF & Ask')">Upload PDF & Ask</li>
+    </ul>
+    <div class="logout-btn" onclick="logout()">Logout</div>
+  </div>
+
+  <div class="main">
+    <h1>Dashboard</h1>
+    <div class="cards">
+      <div class="card" onclick="openTool('AI Writer')">
+        <h3>AI Writer</h3>
+        <p>Generate essays, reports, and summaries</p>
+      </div>
+      <div class="card" onclick="openTool('Literature Review')">
+        <h3>Literature Review</h3>
+        <p>Summarize and compare research papers</p>
+      </div>
+      <div class="card" onclick="openTool('Citation Mapper')">
+        <h3>Citation Mapper</h3>
+        <p>Visualize citation networks</p>
+      </div>
+      <div class="card" onclick="openTool('Custom Tools')">
+        <h3>Custom Tools</h3>
+        <p>Tailor tools for your research workflow</p>
+      </div>
+      <div class="card" onclick="openTool('Upload PDF & Ask')">
+        <h3>Upload PDF & Ask</h3>
+        <p>Upload papers and ask AI questions</p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function openTool(tool) {
+      alert("Opening " + tool + "...");
+      // Here you can redirect or open modal
+      // Example: window.location.href = tool.toLowerCase().replace(/ /g, '') + ".html";
+    }
+
+    function logout() {
+      alert("You have been logged out!");
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>
